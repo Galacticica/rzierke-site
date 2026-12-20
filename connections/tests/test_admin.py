@@ -119,3 +119,82 @@ class ConnectionsAdminTests(TestCase):
 
 		self.assertEqual((relationship.character1_id, relationship.character2_id), (second.id, first.id))
 		self.assertTrue(relationship.directional)
+
+
+class CharacterBulkAdminTests(TestCase):
+	def setUp(self):
+		from django.contrib.auth import get_user_model
+		from django.urls import reverse
+		self.user = get_user_model().objects.create_superuser(email="bulk@example.com", password="test")
+		self.client.force_login(self.user)
+		self.url = reverse("admin:connections_character_changelist")
+		self.first = Character.objects.create(name="First", status="Alive")
+		self.second = Character.objects.create(name="Second", status="Alive")
+		self.other = Character.objects.create(name="Other", status="Alive")
+
+	def action_data(self, **kwargs):
+		return {"action": "bulk_update_characters", "_selected_action": [self.first.pk, self.second.pk], **kwargs}
+
+	def test_preview_does_not_update_and_renders_selection(self):
+		response = self.client.post(self.url, self.action_data())
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "Apply changes")
+		self.first.refresh_from_db()
+		self.assertEqual(self.first.status, "Alive")
+
+	def test_bulk_changes_only_selected_and_preserves_movies(self):
+		old = Movie.objects.create(title="Old", release_date="2020-01-01")
+		new = Movie.objects.create(title="New", release_date="2021-01-01")
+		self.first.movies.add(old, new)
+		response = self.client.post(self.url, self.action_data(apply="1", status="Deceased", movies=[new.pk], phase_introduced="0"))
+		self.assertEqual(response.status_code, 302)
+		for character in (self.first, self.second):
+			character.refresh_from_db()
+			self.assertEqual(character.status, "Deceased")
+			self.assertEqual(character.phase_introduced, 0)
+			self.assertIn(new, character.movies.all())
+		self.assertIn(old, self.first.movies.all())
+		self.other.refresh_from_db()
+		self.assertEqual(self.other.status, "Alive")
+		self.assertFalse(self.other.movies.exists())
+
+	def test_invalid_and_empty_updates_do_not_write(self):
+		for data in ({}, {"status": "invalid"}, {"movies": [999999]}):
+			response = self.client.post(self.url, self.action_data(apply="1", **data))
+			self.assertEqual(response.status_code, 200)
+			self.assertTrue(response.context["form"].errors)
+		self.first.refresh_from_db()
+		self.assertEqual(self.first.status, "Alive")
+
+	def test_filters_combine_earth_team_status_and_movies(self):
+		from ..models import Team, TeamMembership
+		earth = Earth.objects.create(number="Earth-616")
+		team = Team.objects.create(name="Avengers")
+		other_team = Team.objects.create(name="Other team")
+		movie = Movie.objects.create(title="Movie", release_date="2020-01-01")
+		self.first.earth_number = earth
+		self.first.save()
+		movie.characters.add(self.first, self.second)
+		TeamMembership.objects.create(character=self.first, team=team)
+		TeamMembership.objects.create(character=self.second, team=team, is_current_member=False)
+		TeamMembership.objects.create(character=self.second, team=other_team)
+		response = self.client.get(self.url, {"earth_number__id__exact": earth.pk, "team_membership": f"{team.pk}:1", "status__exact": "Alive", "movies__id__exact": movie.pk})
+		self.assertEqual(list(response.context["cl"].queryset), [self.first])
+		response = self.client.get(self.url, {"team_membership": f"{team.pk}:1"})
+		self.assertEqual(list(response.context["cl"].queryset), [self.first])
+
+	def test_select_across_updates_all_filtered_characters(self):
+		self.other.status = "Unknown"
+		self.other.save()
+		response = self.client.post(self.url + "?status__exact=Alive", self.action_data(apply="1", select_across="1", status="Deceased"))
+		self.assertEqual(response.status_code, 302)
+		self.assertEqual(Character.objects.filter(status="Deceased").count(), 2)
+
+	def test_bulk_action_requires_change_permission(self):
+		from django.contrib.auth.models import Permission
+		self.user.is_superuser = False
+		self.user.user_permissions.add(Permission.objects.get(codename="view_character", content_type__app_label="connections"))
+		self.user.save()
+		self.client.post(self.url, self.action_data(apply="1", status="Deceased"))
+		self.first.refresh_from_db()
+		self.assertEqual(self.first.status, "Alive")

@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Update {{ characters|length }} selected characters. Leave fields blank to keep their current values.</p>
+<details><summary>Selected characters</summary><ul>
+{% for character in characters %}<li>{{ character.name }}{% if character.earth_number %} ({{ character.earth_number }}){% endif %}</li>{% endfor %}
+</ul></details>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% for character in characters %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ character.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="bulk_update_characters">
+  <input type="hidden" name="select_across" value="{{ select_across }}">
+  <button type="submit" name="apply" value="1">Apply changes</button>
+  <a href="{{ request.get_full_path }}">Cancel</a>
+</form>
+{% endblock %}

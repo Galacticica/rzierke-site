@@ -15,6 +15,8 @@ import itertools
 from urllib.parse import urlencode
 
 from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.db import transaction
 from django import forms
 from django.contrib.staticfiles import finders
 from django.db.models import Count, Q
@@ -223,14 +225,78 @@ class TeamMembershipInline(TabularInline):
 	extra = 0
 
 
+class CharacterBulkUpdateForm(forms.Form):
+	status = forms.ChoiceField(choices=[("", "Leave unchanged"), *Character.STATUS_CHOICES], required=False)
+	alignment = forms.ChoiceField(choices=[("", "Leave unchanged"), *Character.ALIGNMENT_CHOICES], required=False)
+	earth_number = forms.ModelChoiceField(queryset=Earth.objects.order_by("number"), required=False, empty_label="Leave unchanged")
+	phase_introduced = forms.IntegerField(required=False)
+	movie_introduced = forms.ModelChoiceField(queryset=Movie.objects.order_by("release_date", "title"), required=False, empty_label="Leave unchanged", label="First appearance movie")
+	movies = forms.ModelMultipleChoiceField(queryset=Movie.objects.order_by("release_date", "title"), required=False, label="Add to movies", help_text="Existing movie appearances are kept.")
+
+	def clean(self):
+		data = super().clean()
+		has_changes = any(data.get(field) for field in ("status", "alignment", "earth_number", "movie_introduced", "movies")) or data.get("phase_introduced") is not None
+		if not self.errors and not has_changes:
+			raise forms.ValidationError("Choose at least one attribute to update or movie to add.")
+		return data
+
+
+class CharacterTeamFilter(admin.SimpleListFilter):
+	title = "team membership"
+	parameter_name = "team_membership"
+
+	def lookups(self, request, model_admin):
+		return [(f"{team.pk}:{current}", f"{team.name} ({label})")
+			for team in Team.objects.order_by("name", "pk")
+			for current, label in ((1, "current"), (0, "former"))]
+
+	def queryset(self, request, queryset):
+		if self.value():
+			try:
+				team_id, current = self.value().split(":")
+				team_id = int(team_id)
+				if current not in ("0", "1"):
+					return queryset.none()
+			except (ValueError, TypeError):
+				return queryset.none()
+			return queryset.filter(team_memberships__team_id=team_id, team_memberships__is_current_member=current == "1").distinct()
+		return queryset
+
+
 @admin.register(Character)
 class CharacterAdmin(OrderedChoiceAdminMixin, ModelAdmin):
 	"""Admin configuration for Character."""
 	form = CharacterAdminForm
 	list_display = ("name", "phase_introduced", "earth_number", "alignment", "status")
-	search_fields = ("name",)
-	list_filter = ("alignment", "status", "phase_introduced")
+	search_fields = ("name", "alter_egos__name")
+	list_filter = ("alignment", "status", "phase_introduced", "earth_number", "team_memberships__team", CharacterTeamFilter, "movies", "movie_introduced")
+	list_select_related = ("earth_number",)
+	actions = ["bulk_update_characters"]
 	inlines = [AlterEgoInline, TeamMembershipInline]
+
+	@admin.action(description="Update attributes / add movies for selected characters", permissions=["change"])
+	def bulk_update_characters(self, request, queryset):
+		form = CharacterBulkUpdateForm(request.POST if "apply" in request.POST else None)
+		if "apply" in request.POST and form.is_valid():
+			updates = {field: form.cleaned_data[field] for field in ("status", "alignment", "earth_number", "phase_introduced", "movie_introduced") if form.cleaned_data[field] is not None and form.cleaned_data[field] != ""}
+			movies = list(form.cleaned_data["movies"])
+			with transaction.atomic():
+				characters = list(queryset)
+				for character in characters:
+					for field, value in updates.items():
+						setattr(character, field, value)
+					if updates:
+						character.save(update_fields=list(updates))
+					character.movies.add(*movies)
+					self.log_change(request, character, "Bulk update: " + ", ".join([*updates, *(["movie appearances added"] if movies else [])]))
+			self.message_user(request, f"Updated {len(characters)} characters.", messages.SUCCESS)
+			return None
+		return TemplateResponse(request, "connections/admin/bulk_update_characters.html", {
+			**self.admin_site.each_context(request), "title": "Bulk update characters",
+			"opts": self.model._meta, "form": form, "characters": queryset,
+			"action_checkbox_name": ACTION_CHECKBOX_NAME,
+			"select_across": request.POST.get("select_across", "0"),
+		})
 
 	def save_related(self, request, form, formsets, change):
 		super().save_related(request, form, formsets, change)
