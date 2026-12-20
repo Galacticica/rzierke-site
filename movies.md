@@ -271,7 +271,7 @@
 - [ ] The Punisher: One Last Kill (2026)
 - [x] Spider-Man: Brand New Day (2026)
 - [ ] VisionQuest (2026)
-- [ ] Avengers: Doomsday (2026)
+- [x] Avengers: Doomsday (2026)
 - [ ] Avengers: Secret Wars (2027)
 
 ## Marvel Television
@@ -1170,5 +1170,6 @@
 - [ ] Marvel's Guardians of the Galaxy (2021)
 - [ ] Marvel's Midnight Suns (2022)
 - [x] Marvel's Spider-Man 2 (2023)
+- [x] Wolverine
 
 
