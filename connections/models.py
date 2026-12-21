@@ -22,7 +22,6 @@ class Character(models.Model):
     STATUS_CHOICES = [
         ('Alive', 'Alive'),
         ('Deceased', 'Deceased'),
-        ('Undead', 'Undead'),
         ('Unknown', 'Unknown'),
     ]
 
@@ -32,6 +31,7 @@ class Character(models.Model):
         ('Neutral', 'Neutral'),
         ('Reformed', 'Reformed'),
         ('Fallen', 'Fallen'),
+        ('Undead', 'Undead'),
     ]
 
     name = models.CharField(max_length=100, null=False, blank=False)

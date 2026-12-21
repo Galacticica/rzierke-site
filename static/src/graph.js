@@ -60,6 +60,7 @@ if (graphRoot) {
     neutral:  '#E5E7EB',
     reformed: '#34D399',
     fallen:   '#FBBF24',
+    undead:   '#14532D',
   };
 
   const relationshipColors = {
@@ -136,9 +137,9 @@ if (graphRoot) {
       { selector: 'node.neutral',  style: { 'border-color': alignmentColors.neutral } },
       { selector: 'node.reformed', style: { 'border-color': alignmentColors.reformed } },
       { selector: 'node.fallen',   style: { 'border-color': alignmentColors.fallen } },
+      { selector: 'node.undead',   style: { 'border-color': alignmentColors.undead } },
       { selector: 'node.alive',    style: { shape: 'ellipse' } },
       { selector: 'node.deceased', style: { 'border-style': 'dashed' } },
-      { selector: 'node.undead',   style: { shape: 'ellipse', 'border-style': 'solid', 'border-color': '#14532D' } },
       {
         selector: 'node:selected, node:active, node:grabbed',
         style: {
