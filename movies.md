@@ -41,27 +41,7 @@
         - [ ] Episode 6
 
         </details>
-- [ ] Loki (2021)
-    - <details> <summary>Season 1</summary>
-
-        - [ ] Episode 1
-        - [ ] Episode 2
-        - [ ] Episode 3
-        - [ ] Episode 4
-        - [ ] Episode 5
-        - [ ] Episode 6
-
-        </details>
-    - <details> <summary>Season 2</summary>
-
-        - [ ] Episode 1
-        - [ ] Episode 2
-        - [ ] Episode 3
-        - [ ] Episode 4
-        - [ ] Episode 5
-        - [ ] Episode 6
-
-        </details>
+- [x] Loki (2021)
 - [ ] Black Widow (2021)
 - [ ] What If...? (2021)
     - <details> <summary>Season 1</summary>
