@@ -22,6 +22,7 @@ class Character(models.Model):
     STATUS_CHOICES = [
         ('Alive', 'Alive'),
         ('Deceased', 'Deceased'),
+        ('Undead', 'Undead'),
         ('Unknown', 'Unknown'),
     ]
 

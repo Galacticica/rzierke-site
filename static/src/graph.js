@@ -138,6 +138,7 @@ if (graphRoot) {
       { selector: 'node.fallen',   style: { 'border-color': alignmentColors.fallen } },
       { selector: 'node.alive',    style: { shape: 'ellipse' } },
       { selector: 'node.deceased', style: { 'border-style': 'dashed' } },
+      { selector: 'node.undead',   style: { shape: 'ellipse', 'border-style': 'solid', 'border-color': '#14532D' } },
       {
         selector: 'node:selected, node:active, node:grabbed',
         style: {
