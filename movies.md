@@ -50,7 +50,7 @@
         - [ ] Episode 2 What If... T'Challa Became a Star-Lord?
         - [ ] Episode 3 What If... The World Lost Its Mightiest Heroes?
         - [ ] Episode 4 What If... Doctor Strange Lost His Heart Instead of His Hands?
-        - [ ] Episode 5 What If... Zombies?!
+        - [x] Episode 5 What If... Zombies?!
         - [ ] Episode 6 What If... Killmonger Rescued Tony Stark?
         - [ ] Episode 7 What If... Thor Were an Only Child?
         - [ ] Episode 8 What If... Ultron Won?
@@ -91,15 +91,7 @@
         - [ ] Episode 4
 
         </details>
-- [ ] Marvel Zombies (2025)
-    - <details> <summary>Season 1</summary>
-
-        - [ ] Episode 1
-        - [ ] Episode 2
-        - [ ] Episode 3
-        - [ ] Episode 4
-
-        </details>
+- [x] Marvel Zombies (2025)
 - [ ] Shang-Chi and the Legend of the Ten Rings (2021)
 - [ ] Eternals (2021)
 - [ ] Hawkeye (2021)
@@ -250,7 +242,7 @@
         </details>
 - [ ] The Punisher: One Last Kill (2026)
 - [x] Spider-Man: Brand New Day (2026)
-- [ ] VisionQuest (2026)
+- [x] VisionQuest (2026)
 - [x] Avengers: Doomsday (2026)
 - [ ] Avengers: Secret Wars (2027)
 
