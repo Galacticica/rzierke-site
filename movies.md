@@ -42,7 +42,7 @@
 
         </details>
 - [x] Loki (2021)
-- [ ] Black Widow (2021)
+- [x] Black Widow (2021)
 - [ ] What If...? (2021)
     - <details> <summary>Season 1</summary>
 
@@ -148,8 +148,8 @@
 - [x] Werewolf by Night (2022)
 - [ ] Black Panther: Wakanda Forever (2022)
 - [x] The Guardians of the Galaxy Holiday Special (2022)
-- [ ] Ant-Man and the Wasp: Quantumania (2023)
-- [ ] Guardians of the Galaxy Vol. 3 (2023)
+- [x] Ant-Man and the Wasp: Quantumania (2023)
+- [x] Guardians of the Galaxy Vol. 3 (2023)
 - [ ] Secret Invasion (2023)
     - <details> <summary>Season 1</summary>
 
@@ -214,7 +214,7 @@
         - [ ] Episode 8
 
         </details>
-- [ ] Thunderbolts* (2025)
+- [x] Thunderbolts* (2025)
 - [ ] Ironheart (2025)
     - <details> <summary>Season 1</summary>
 
