@@ -133,6 +133,9 @@ const initCliqueAdd = () => {
           option.hidden = !visible;
           if (visible) visibleCount += 1;
         });
+        group.querySelectorAll('[data-clique-team]').forEach((team) => {
+          team.hidden = !Array.from(team.querySelectorAll('[data-clique-option]')).some((option) => !option.hidden);
+        });
         group.hidden = visibleCount === 0;
       });
     };

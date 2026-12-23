@@ -4,6 +4,7 @@
   <div class="clique-character-select__actions">
     <button type="button" class="clique-btn" data-clique-add-cast hidden>Add all (cast)</button>
     <button type="button" class="clique-btn" data-clique-clear>Clear</button>
+    <span title="Deceased character">† = Deceased</span>
     <span class="clique-character-select__count" data-clique-count>0 selected</span>
   </div>
   <div class="clique-character-select__empty" data-clique-empty>
@@ -16,10 +17,16 @@
           <legend class="clique-group__legend">{{ group_name }}</legend>
         {% endif %}
         <div class="clique-group__options">
-          {% for option in group_options %}
+          {% regroup group_options by team_label as team_groups %}
+          {% for team in team_groups %}
+            <section class="clique-team" data-clique-team>
+              <h3 class="clique-team__heading">{{ team.grouper }}</h3>
+          {% for option in team.list %}
             <div class="clique-option" data-clique-option data-value="{{ option.value|stringformat:'s' }}" data-label="{{ option.label }}">
               {% include option.template_name with widget=option %}
             </div>
+          {% endfor %}
+            </section>
           {% endfor %}
         </div>
       </fieldset>

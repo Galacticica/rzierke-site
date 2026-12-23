@@ -92,8 +92,8 @@
 
         </details>
 - [x] Marvel Zombies (2025)
-- [ ] Shang-Chi and the Legend of the Ten Rings (2021)
-- [ ] Eternals (2021)
+- [x] Shang-Chi and the Legend of the Ten Rings (2021)
+- [x] Eternals (2021)
 - [ ] Hawkeye (2021)
     - <details> <summary>Season 1</summary>
 
@@ -129,7 +129,7 @@
         - [ ] Episode 6
 
         </details>
-- [ ] Thor: Love and Thunder (2022)
+- [x] Thor: Love and Thunder (2022)
 - [ ] I Am Groot (2022)
 - [ ] She-Hulk: Attorney at Law (2022)
     - <details> <summary>Season 1</summary>
@@ -146,7 +146,7 @@
 
         </details>
 - [x] Werewolf by Night (2022)
-- [ ] Black Panther: Wakanda Forever (2022)
+- [x] Black Panther: Wakanda Forever (2022)
 - [x] The Guardians of the Galaxy Holiday Special (2022)
 - [x] Ant-Man and the Wasp: Quantumania (2023)
 - [x] Guardians of the Galaxy Vol. 3 (2023)
@@ -161,7 +161,7 @@
         - [ ] Episode 6
 
         </details>
-- [ ] The Marvels (2023)
+- [x] The Marvels (2023)
 - [ ] Echo (2024)
     - <details> <summary>Season 1</summary>
 
@@ -187,7 +187,7 @@
         - [ ] Episode 9
 
         </details>
-- [ ] Captain America: Brave New World (2025)
+- [x] Captain America: Brave New World (2025)
 - [ ] Daredevil: Born Again (2025)
     - <details> <summary>Season 1</summary>
 
@@ -1106,14 +1106,14 @@
 - [ ] X-Men: First Class (2011)
 - [ ] The Wolverine (2013)
 - [ ] X-Men: Days of Future Past (2014)
-- [ ] Deadpool (2016)
+- [x] Deadpool (2016)
 - [ ] X-Men: Apocalypse (2016)
 - [ ] Logan (2017)
-- [ ] Deadpool 2 (2018)
-- [ ] Once Upon a Deadpool (2018)
+- [x] Deadpool 2 (2018)
+- [x] Once Upon a Deadpool (2018)
 - [ ] Dark Pheonix (2019)
 - [ ] The New Mutants (2020)
-- [ ] Deadpool & Wolverine (2024)
+- [x] Deadpool & Wolverine (2024)
 
 ## Legacy Marvel
 - [ ] Howard the Duck (1986)

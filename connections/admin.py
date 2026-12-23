@@ -194,12 +194,24 @@ class CliqueCharacterSelectMultiple(forms.CheckboxSelectMultiple):
 	"""
 
 	template_name = "connections/widgets/clique_character_select.html"
+	team_labels = {}
+	deceased_ids = frozenset()
+
+	def optgroups(self, name, value, attrs=None):
+		groups = super().optgroups(name, value, attrs)
+		for _, options, _ in groups:
+			for option in options:
+				option["team_label"] = self.team_labels.get(str(option["value"]), "Other")
+				if str(option["value"]) in self.deceased_ids:
+					option["label"] = f'{option["label"]} †'
+			options.sort(key=lambda option: (option["team_label"] == "Other", option["team_label"].casefold()))
+		return groups
 
 
 class CliqueRelationshipForm(forms.Form):
 	"""One movie-grouped character multi-select per relationship type."""
 
-	def __init__(self, *args, grouped_choices=None, **kwargs):
+	def __init__(self, *args, grouped_choices=None, team_labels=None, deceased_ids=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		grouped_choices = grouped_choices or []
 		for value, label in Relationship.RELATIONSHIP_CHOICES:
@@ -208,6 +220,8 @@ class CliqueRelationshipForm(forms.Form):
 				label=label,
 				widget=CliqueCharacterSelectMultiple(),
 			)
+			field.widget.team_labels = team_labels or {}
+			field.widget.deceased_ids = deceased_ids or frozenset()
 			field.choices = grouped_choices
 			field.widget.choices = grouped_choices
 			self.fields[f"clique_{value}"] = field
@@ -672,6 +686,20 @@ class RelationshipAdmin(OrderedChoiceAdminMixin, ModelAdmin):
 			.order_by("earth_number__number", "name")
 		)
 		character_choices = self._relationship_character_choices(queryset)
+		characters = list(queryset.prefetch_related("team_memberships__team"))
+		deceased_ids = {str(character.pk) for character in characters if character.status == "Deceased"}
+		team_members = {}
+		for character in characters:
+			for membership in character.team_memberships.all():
+				team_members.setdefault(membership.team_id, set()).add(character.pk)
+		team_labels = {}
+		for character in characters:
+			memberships = list(character.team_memberships.all())
+			if memberships:
+				primary = min(memberships, key=lambda membership: (
+					-len(team_members[membership.team_id]), membership.team.name.casefold(), membership.team_id,
+				))
+				team_labels[str(character.pk)] = primary.team.name
 		variant_adjacency, movie_members, variant_options = self._movie_variant_data()
 
 		grouped_choices = list(character_choices)
@@ -682,7 +710,7 @@ class RelationshipAdmin(OrderedChoiceAdminMixin, ModelAdmin):
 		skipped_count = 0
 
 		if request.method == "POST":
-			form = CliqueRelationshipForm(request.POST, grouped_choices=grouped_choices)
+			form = CliqueRelationshipForm(request.POST, grouped_choices=grouped_choices, team_labels=team_labels, deceased_ids=deceased_ids)
 			mode = request.POST.get("mode", "clique")
 
 			source_ids = []
@@ -773,7 +801,7 @@ class RelationshipAdmin(OrderedChoiceAdminMixin, ModelAdmin):
 						return HttpResponseRedirect(f"{request.path}?{urlencode({'movie': movie_filter})}")
 					return HttpResponseRedirect(request.path)
 		else:
-			form = CliqueRelationshipForm(grouped_choices=grouped_choices)
+			form = CliqueRelationshipForm(grouped_choices=grouped_choices, team_labels=team_labels, deceased_ids=deceased_ids)
 
 		selected_movie = request.POST.get("movie", "") if request.method == "POST" else request.GET.get("movie", "")
 
